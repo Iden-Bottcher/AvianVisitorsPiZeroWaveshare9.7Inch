@@ -5,7 +5,7 @@ I bought the wrong pi for the display, so I am trying to get it to work. The req
 
 I bought a waveshare display, because the Inky Impressions display was sold out on amazon. This will require a different driver from the original AvianVisitors. 
 
-# We do these things not because they are easy, but because we thought they would be easy. 
+> We do these things not because they are easy, but because we thought they would be easy. 
 
 ## What this fork is trying to do
 
@@ -31,7 +31,7 @@ Current status:
 - **Software:** Same as the OG. 
 
   Bird frame
-- **Hardware:** Pi zero, Pi suger 1200 mwh battery, and Waveshare 9.7-inch E-Ink E6 display.
+- **Hardware:** Pi zero, Pi suger 1200 mAh battery, and Waveshare 9.7-inch E-Ink E6 display.
 - **Software:** Needs a lot of work.
 
 ## Work
