@@ -34,7 +34,7 @@ Current status:
 - **Hardware:** Pi zero, Pi suger 1200 mwh battery, and Waveshare 9.7-inch E-Ink E6 display.
 - **Software:** Needs a lot of work.
 
-## Planned work
+## Work
 
 - [ ] Migrate image generation software to new location. 
 - [ ] Update bird mic installer, to work with new software. 
