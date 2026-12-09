@@ -26,11 +26,12 @@ On the frame :      Every hour it visits local server for static image ->  displ
 This project is under active development and is not yet workable. 
 
 Current status:
+
   **Bird mic**
 - **Hardware:** Pi 4b-3G with a 32 GB drive. Same as the OG.
 - **Software:** Same as the OG. 
 
-  Bird frame
+  **Bird frame**
 - **Hardware:** Pi zero, Pi suger 1200 mAh battery, and Waveshare 9.7-inch E-Ink E6 display.
 - **Software:** Needs a lot of work.
 
