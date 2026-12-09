@@ -5,12 +5,12 @@ I bought the wrong pi for the display, so I am trying to get it to work. The req
 
 I bought a waveshare display, because the Inky Impressions display was sold out on amazon. This will require a different driver from the original AvianVisitors. 
 
-> We do these things not because they are easy, but because we thought they would be easy. 
+# We do these things not because they are easy, but because we thought they would be easy. 
 
-## What this fork is trying to do
+## What this fork exists
 
 This is an experimental adaptation of the AvianVisitors frame for a Raspberry Pi Zero and a Waveshare 9.7-inch E-Ink E6 display. 
-THe Pi Zero is a 32 bit device. To make this work, the image generation software from the original frame will be moved to the bird mic, and therefore it will require a bird mic on the same network. The OG frame could run as a standalone device, pulling info from other sources such as BirdWeather. This one REQUIRES a paired bird mic. 
+The Pi Zero is a 32 bit device. To make this work, the image generation software from the original frame will be moved to the bird mic, and therefore it will require a bird mic on the same network. The OG frame could run as a standalone device, pulling info from other sources such as BirdWeather. This one REQUIRES a paired bird mic. 
 
 The general flow for the OG:
 On the bird mic :   Raw audio -> BirdNET identifies birds by bird song -> AvienVisitors makes a local website with a collage and a statistics. 
@@ -26,7 +26,7 @@ On the frame :      Every hour it visits local server for static image ->  displ
 This project is under active development and is not yet workable. 
 
 Current status:
-  Bird mic: 
+  **Bird mic**
 - **Hardware:** Pi 4b-3G with a 32 GB drive. Same as the OG.
 - **Software:** Same as the OG. 
 
