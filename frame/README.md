@@ -3,6 +3,7 @@
 
 
 
+
 I am using a pi Zero, and a waveshare 9.7 Inch display with Hat. The device is powered by a pi sugar battery. 
 https://github.com/waveshareteam/9.7inch_e-Paper_E
 
@@ -10,5 +11,7 @@ https://github.com/waveshareteam/9.7inch_e-Paper_E
 Example script is here:
 https://github.com/waveshareteam/9.7inch_e-Paper_E/blob/main/example/RaspberryPi_JetsonNano/python/examples/epd_9in7e_test.py
 
-![Uploading image.png…]()
+<img width="5712" height="4284" alt="Untitled" src="https://github.com/user-attachments/assets/54c82b4f-1ddd-47aa-84ce-521f9da37ac6" />
+<img width="4381" height="2295" alt="Untitled" src="https://github.com/user-attachments/assets/304ab6ba-029c-4239-9ab9-23acc6f514da" />
+
 
