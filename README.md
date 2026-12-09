@@ -39,7 +39,7 @@ Current status:
 
 - [ ] Migrate image generation software to new location. 
 - [ ] Update bird mic installer, to work with new software. 
-- [ ] Get frame to pull image over network, confirm the image is new and un-corrupted.
+- [ ] Get frame to fetch image over network, confirm the image is new and uncorrupted.
 - [ ] Get the frame to resize and reformat the image to work with the display.
 - [ ] Get the display drivers working.
 - [ ] Make an installation procedure and script for frame.
