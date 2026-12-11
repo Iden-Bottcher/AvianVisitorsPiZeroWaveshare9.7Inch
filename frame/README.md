@@ -1,3 +1,4 @@
+<img width="1880" height="1980" alt="raspberry-pi-gpio-pinout-en" src="https://github.com/user-attachments/assets/aa721c9d-3e9c-4b17-8b83-1eaa996be7e3" />
 # AvianVisitors e-ink frame
 
 
