@@ -30,6 +30,7 @@ let earlyDraws = 0;
 let siteName = 'BirdNET-Pi';
 const bird = { sci: 'Corvus brachyrhynchos', com: 'American Crow', n: 2 };
 const delayedStats = new Promise(resolve => { finishStats = resolve; });
+const frameCaptureRequests = [];
 const refresh = {
   window: {},
   DATA: { calendar: {}, recent: null },
@@ -45,18 +46,35 @@ const refresh = {
   applySiteName(name) { siteName = name; }, recomputeDerived() {}, renderTimeIndependent() {},
   renderHourly() {}, updateStatsDateNav() {},
   renderCollageFromData() { earlyDraws++; },
+  fetch(url, options) {
+    frameCaptureRequests.push({ url, options });
+    return Promise.resolve({ ok: true, status: 202 });
+  },
   document: { getElementById() { return null; } },
 };
 vm.createContext(refresh);
-vm.runInContext(between('  function refreshAll(', '\n  // Kick off the initial fetch.'), refresh);
+vm.runInContext(between('  var requestedFrameCapture = null;', '\n  // Kick off the initial fetch.'), refresh);
 const pending = refresh.refreshAll();
 await new Promise(resolve => setImmediate(resolve));
 assert.equal(refresh.DATA.recent.species[0].sci, bird.sci,
   'ordinary collage detections do not wait for an unrelated stats response');
 assert.equal(earlyDraws, 1);
+assert.equal(frameCaptureRequests.length, 1, 'a successful live refresh triggers one capture');
+assert.equal(frameCaptureRequests[0].url, './avian/api/frame-capture.php');
+assert.deepEqual(JSON.parse(frameCaptureRequests[0].options.body), {
+  hours: 24,
+  species: [{ sci: bird.sci, com: bird.com, n: bird.n }],
+});
 assert.equal(siteName, 'Garden birds', 'the early collage carries its station title');
 finishStats({});
 await pending;
+await new Promise(resolve => setImmediate(resolve));
+refresh.requestFrameCapture(refresh.DATA.recent, 24);
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(frameCaptureRequests.length, 1, 'unchanged collage data is deduplicated');
+refresh.requestFrameCapture({ species: [{ ...bird, n: 3 }] }, 24);
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(frameCaptureRequests.length, 2, 'changed collage data triggers another capture');
 
 for (const mode of ['transactional', 'changed-scope', 'changed-window', 'frame', 'frame-stats-error']) {
   let finishRecent;
@@ -82,6 +100,8 @@ for (const mode of ['transactional', 'changed-scope', 'changed-window', 'frame',
     assert.equal(refresh.DATA.recent.species[0].sci, bird.sci);
   }
 }
+assert.equal(frameCaptureRequests.length, 2,
+  'transactional, stale-scope, and frame-capture renders do not trigger captures');
 
 const shooter = fs.readFileSync(new URL('../frame/shoot.py', import.meta.url), 'utf8');
 const readySource = shooter.match(/FRAME_READY = """([\s\S]*?)"""/)[1];
