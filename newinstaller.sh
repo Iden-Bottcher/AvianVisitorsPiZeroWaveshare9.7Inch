@@ -2,7 +2,7 @@
 
 installer_args=()
 case "$#" in
-  0) ;;
+  0) ;; 
   1)
     [ "$1" = --educators ] \
       || { echo "Usage: $0 [--educators]" >&2; exit 64; }
@@ -44,7 +44,7 @@ export HOME=$HOME
 export USER=$USER
 
 PACKAGES_MISSING=
-for cmd in git jq ; do
+for cmd in git jq python3; do
   if ! which $cmd &> /dev/null;then
       PACKAGES_MISSING="${PACKAGES_MISSING} $cmd"
   fi
@@ -54,8 +54,11 @@ if [[ ! -z $PACKAGES_MISSING ]] ; then
   sudo apt -y install $PACKAGES_MISSING
 fi
 
+sudo apt update
+sudo apt -y install python3-venv
+
 branch=avian-visitors
-repository=https://github.com/Twarner491/AvianVisitors.git
+repository=https://github.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch.git
 install_dir="$HOME/BirdNET-Pi"
 if [ -e "$install_dir" ] || [ -L "$install_dir" ]; then
   echo "Cannot resume automatically: $install_dir already exists and may contain an older installer that resets detections." >&2
@@ -65,6 +68,18 @@ fi
 git clone -b "$branch" --depth=1 "$repository" "$install_dir" || exit 1
 
 if "$install_dir/scripts/install_birdnet.sh" "${installer_args[@]}"; then
+  frame_dir="$install_dir/frame"
+  frame_venv="$frame_dir/.venv"
+
+  echo "Installing the screenshot environment at $frame_venv"
+  python3 -m venv "$frame_venv" || exit 1
+  "$frame_venv/bin/python" -m pip install --upgrade pip || exit 1
+  "$frame_venv/bin/python" -m pip install -r "$frame_dir/requirements-shoot.txt" || exit 1
+  "$frame_venv/bin/playwright" install --with-deps chromium || exit 1
+
+  test -f "$frame_dir/shoot.py" || { echo "frame/shoot.py was not found after installation." >&2; exit 1; }
+  echo "Frame screenshot environment installed successfully"
+
   echo "Installation completed successfully"
   sudo reboot
 else
