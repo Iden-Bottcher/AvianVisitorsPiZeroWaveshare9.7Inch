@@ -6024,8 +6024,38 @@
           || forHours !== (educatorScopeId() ? 1000000 : currentHours)) return; // window or scope changed mid-flight
         if (typeof j.site_name === 'string') applySiteName(j.site_name);
         DATA.recent = j; renderWindowDependent(animate);
+        if (!request.scopeId && !educatorScopeId()) requestFrameCapture(j, forHours);
       })
       .catch(function (e) { console.warn('recent fetch failed', e); });
+  }
+  var requestedFrameCapture = null;
+  var pendingFrameCapture = null;
+  function requestFrameCapture(data, hours) {
+    if (window.__avianFrameCapture || educatorScopeId()
+      || !data || !Array.isArray(data.species)) return;
+    var species = data.species.map(function (item) {
+      return [String(item.sci || ''), String(item.com || ''), Number(item.n) || 0];
+    }).sort(function (a, b) {
+      return a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]) || a[2] - b[2];
+    });
+    var body = JSON.stringify({ hours: hours, species: species.map(function (item) {
+      return { sci: item[0], com: item[1], n: item[2] };
+    }) });
+    if (body === requestedFrameCapture || body === pendingFrameCapture) return;
+    pendingFrameCapture = body;
+    fetch('./avian/api/frame-capture.php', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: body
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      requestedFrameCapture = body;
+    }).catch(function (error) {
+      console.warn('frame capture trigger failed', error);
+    }).then(function () {
+      if (pendingFrameCapture === body) pendingFrameCapture = null;
+    });
   }
   function refreshAll(animate) {
     if (educatorScopeBlocked) return Promise.resolve(false);
@@ -6044,6 +6074,7 @@
         DATA.recent = data;
         if (typeof data.site_name === 'string') applySiteName(data.site_name);
         renderCollageFromData(animate);
+        requestFrameCapture(data, forHours);
       }
       return data;
     });

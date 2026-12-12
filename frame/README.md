@@ -1,6 +1,22 @@
 <img width="1880" height="1980" alt="raspberry-pi-gpio-pinout-en" src="https://github.com/user-attachments/assets/aa721c9d-3e9c-4b17-8b83-1eaa996be7e3" />
 # AvianVisitors e-ink frame
 
+## Capture after collage updates
+
+After the live site successfully refreshes its recent detections, it asks the
+same host to run `frame/shoot.py` when the species, counts, or selected time
+window change. The trigger starts the installed `.venv` asynchronously, uses
+the current site's origin and time window, and skips duplicate or overlapping
+captures. A capture-browser refresh does not trigger another run.
+
+Install the screenshot environment with `frame/install.sh`. The web-server
+account must be able to read and execute `frame/.venv` and `frame/shoot.py`.
+Direct-LAN requests follow the station's configured admin-auth policy;
+forwarded/public requests require the normal station admin authorization.
+Generated output and logs are kept in the web-server account's temporary
+`avian-frame-capture-*` directory (`collage.png` and `shoot.log`); launch
+failures are reported in the web server's error log.
+
 
 
 
