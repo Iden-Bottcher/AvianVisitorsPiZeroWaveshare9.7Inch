@@ -59,7 +59,7 @@ Use config to turn sudo password off.
 
 
 ```bash
-curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/copilot/install-frame-shoot-venv/newinstaller.sh | bash
+curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/avian-visitors/newinstaller.sh | bash
 ```
 
 
