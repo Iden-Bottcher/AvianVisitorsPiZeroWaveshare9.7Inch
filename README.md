@@ -50,7 +50,16 @@ Current status:
 ## Procedure
 install pi os 64 bit, on the birdmic os.
 
+```bash
+ssh <your-username>@<ip>
+sudo raspi-config
+```
 
-''''bash
-ssh <your-username>@birdnet.local
-''''
+Use config to turn sudo password off.
+
+
+```bash
+curl -s [https://raw.githubusercontent.com/Twarner491/AvianVisitors/avian-visitors/newinstaller.s](https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/copilot/install-frame-shoot-venv/newinstaller.sh | bash
+```
+
+
