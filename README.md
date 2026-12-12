@@ -57,11 +57,12 @@ ssh <your-username>@<ip>
 sudo raspi-config
 ```
 
-Use config to turn sudo password off.
+Use config to turn sudo password off. 
 
 
 ```bash
 curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/avian-visitors/newinstaller.sh | bash
 ```
 
-
+After installation is successful, use raspi-config again, Performance Options → Overlay File System
+Turn overlay file system on, and enable boot protection. Reboot. This will make the filesystem read-only, with temporary files deleted on reboot. What this means in practice is that the pi will function normally, but will be more robust to powerless. Whenever it reboots, it will reset to exactly where it was when overlay was turned on. Everything else will be lost. Logs, recordings, etc will be lost. However, the chance of corruption furring an unexpected power loss is minimal. 
