@@ -44,5 +44,13 @@ Current status:
 - [ ] Get the display drivers working.
 - [ ] Make an installation procedure and script for frame.
 - [ ] Build an option in the bird mic site to rotate the frame image.
-- [ ] Figure out how to fit all this janky hardware into a neat package for a Christmas gift. 
+- [ ] Figure out how to fit all this janky hardware into a neat package for a Christmas gift.
 
+
+## Procedure
+install pi os 64 bit, on the birdmic os.
+
+
+''''bash
+ssh <your-username>@birdnet.local
+''''
