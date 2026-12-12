@@ -50,7 +50,7 @@ for filename in ("shoot.py", "requirements-shoot.txt"):
         (destination / filename).write_bytes(response.read())
 PY
 
- echo "Installing the screenshot environment at $frame_venv"
+echo "Installing the screenshot environment at $frame_venv"
 python3 -m venv "$frame_venv" || exit 1
 "$frame_venv/bin/python" -m pip install --upgrade pip || exit 1
 "$frame_venv/bin/python" -m pip install -r "$frame_dir/requirements-shoot.txt" || exit 1
