@@ -37,7 +37,8 @@ Current status:
 
 ## Work
 
-- [ ] Migrate image generation software to new location. 
+- [ ] Migrate image generation software to new location.
+- [ ] Figure out why the birdmic isn't shouwing up as a name. birdmic.local dosent work.  
 - [ ] Update bird mic installer, to work with new software. 
 - [ ] Get frame to fetch image over network, confirm the image is new and uncorrupted.
 - [ ] Get the frame to resize and reformat the image to work with the display.
