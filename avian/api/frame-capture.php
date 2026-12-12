@@ -219,20 +219,40 @@ $frameDir = $root . '/frame';
 $python = $frameDir . '/.venv/bin/python';
 $shooter = $frameDir . '/shoot.py';
 $browserPath = $frameDir . '/.venv/ms-playwright';
+$webRoot = (string)($_SERVER['AVIAN_EXTRACTED_ROOT'] ?? '');
+$resolvedWebRoot = $webRoot !== '' ? realpath($webRoot) : false;
+$publishedPath = $webRoot . '/frame.png';
+$stagedPath = $webRoot . '/.frame-capture-' . bin2hex(random_bytes(16)) . '.png';
 $nohup = '/usr/bin/nohup';
 $flock = '/usr/bin/flock';
+$chmod = '/usr/bin/chmod';
+$mv = '/usr/bin/mv';
+$rm = '/usr/bin/rm';
 if (!function_exists('proc_open')
     || !is_executable($python)
     || !is_file($shooter)
     || !is_dir($browserPath)
     || !is_executable($nohup)
     || !is_executable($flock)
+    || !is_executable($chmod)
+    || !is_executable($mv)
+    || !is_executable($rm)
     || !is_executable('/bin/sh')) {
     error_log('frame capture trigger: frame virtualenv or process tools are unavailable');
     frame_capture_reply(503, ['error' => 'frame capture is not installed']);
 }
+if (!str_starts_with($webRoot, '/')
+    || str_contains($webRoot, '/..')
+    || !is_dir($webRoot)
+    || is_link($webRoot)
+    || !is_string($resolvedWebRoot)
+    || $resolvedWebRoot !== $webRoot
+    || !is_writable($webRoot)
+    || (is_link($publishedPath) || (file_exists($publishedPath) && !is_file($publishedPath)))) {
+    error_log('frame capture trigger: public webroot is unsafe or not writable');
+    frame_capture_reply(503, ['error' => 'public frame output is unavailable']);
+}
 
-$outputPath = $stateDir . '/collage.png';
 $logPath = $stateDir . '/shoot.log';
 $startedPath = $stateDir . '/started-' . bin2hex(random_bytes(8));
 $savedState = ['signature' => $signature, 'started_at' => time()];
@@ -245,11 +265,16 @@ fclose($stateLock);
 
 $innerCommand = 'umask 077; printf %s ' . escapeshellarg('started')
     . ' > ' . escapeshellarg($startedPath)
-    . ' && exec ' . escapeshellarg($python)
+    . ' && ' . escapeshellarg($python)
     . ' ' . escapeshellarg($shooter)
     . ' --url ' . escapeshellarg($origin)
-    . ' --out ' . escapeshellarg($outputPath)
-    . ' --window-hours ' . escapeshellarg((string)$body['hours']);
+    . ' --out ' . escapeshellarg($stagedPath)
+    . ' --window-hours ' . escapeshellarg((string)$body['hours'])
+    . ' && ' . escapeshellarg($chmod) . ' 0644 ' . escapeshellarg($stagedPath)
+    . ' && ' . escapeshellarg($mv) . ' -fT -- '
+    . escapeshellarg($stagedPath) . ' ' . escapeshellarg($publishedPath)
+    . ' || { result=$?; ' . escapeshellarg($rm) . ' -f -- '
+    . escapeshellarg($stagedPath) . '; exit "$result"; }';
 $command = 'umask 077; ' . escapeshellarg($nohup)
     . ' ' . escapeshellarg($flock)
     . ' -n ' . escapeshellarg($captureLockPath)

@@ -56,6 +56,7 @@ install -o root -g root -m 0755 /source/scripts/admin_control.sh \
 printf 'audio\n' >"$site/Processed/good.mp3"
 printf 'date\n' >"$site/By_Date/good.txt"
 printf 'chart\n' >"$site/Charts/good.txt"
+printf 'frame image\n' >"$site/frame.png"
 printf '<?php echo "processed"; ?>\n' >"$site/Processed/x/index.php"
 printf '<?php echo "alias"; ?>\n' >"$site/Processed.php"
 printf '<?php echo "old"; ?>\n' >"$site/Processed-old/evil.php"
@@ -470,6 +471,11 @@ printf '%s\n' "$shell_headers" | tr -d '\r' | grep -Fqi 'Referrer-Policy: no-ref
   || fail "trusted mode blocked a normal By_Date file"
 [ "$(code http://127.0.0.1/Charts/good.txt)" = 200 ] \
   || fail "trusted mode blocked a normal Charts file"
+[ "$(body http://127.0.0.1/frame.png)" = 'frame image' ] \
+  || fail "trusted mode did not serve the frame image"
+frame_headers=$(curl -sS -D - -o /dev/null http://127.0.0.1/frame.png)
+printf '%s\n' "$frame_headers" | tr -d '\r' | grep -Fqi 'Cache-Control: no-store' \
+  || fail "frame image response is cacheable"
 for name in "${api_names[@]}"; do
   [ "$(code "http://127.0.0.1/avian/api/$name.php")" = 200 ] \
     || fail "trusted mode reviewed API did not reach PHP-FPM: $name"

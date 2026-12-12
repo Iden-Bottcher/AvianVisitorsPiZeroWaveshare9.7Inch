@@ -44,6 +44,7 @@ def capture_server():
         "#!/bin/sh\n"
         'printf "%s\\n" "__INVOCATION__" >> "$AVIAN_FRAME_CAPTURE_TEST_LOG"\n'
         'printf "%s\\n" "$@" >> "$AVIAN_FRAME_CAPTURE_TEST_LOG"\n'
+        'while [ "$#" -gt 0 ]; do if [ "$1" = "--out" ]; then shift; printf "png-data" >"$1"; break; fi; shift; done\n'
         "sleep 0.2\n",
         encoding="utf-8",
     )
@@ -61,6 +62,11 @@ def capture_server():
         "}\n",
         encoding="utf-8",
     )
+    direct_local.write_text(
+        direct_local.read_text(encoding="utf-8")
+        + "$_SERVER['AVIAN_EXTRACTED_ROOT'] = getenv('AVIAN_FRAME_CAPTURE_WEBROOT');\n",
+        encoding="utf-8",
+    )
 
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -68,6 +74,7 @@ def capture_server():
     env = os.environ.copy()
     env["AVIAN_FRAME_CAPTURE_STATE_DIR"] = str(temp / "state")
     env["AVIAN_FRAME_CAPTURE_TEST_LOG"] = str(temp / "python-args.log")
+    env["AVIAN_FRAME_CAPTURE_WEBROOT"] = str(webroot)
     server = subprocess.Popen(
         [PHP, "-d", f"auto_prepend_file={direct_local}", "-S", f"127.0.0.1:{port}", "-t", str(webroot)],
         stdout=subprocess.DEVNULL,
@@ -178,5 +185,10 @@ def test_trigger_deduplicates_and_serializes_capture_runs(capture_server):
     assert args[0] == str(temp / "www/frame/shoot.py")
     assert args[1:3] == ["--url", _base]
     assert args[3] == "--out"
-    assert args[4] == str(temp / "state/collage.png")
+    assert args[4].startswith(str(temp / "www/.frame-capture-"))
+    assert args[4].endswith(".png")
     assert args[5:] == ["--window-hours", "24"]
+    published = temp / "www/frame.png"
+    assert published.read_bytes() == b"png-data"
+    assert published.stat().st_mode & 0o777 == 0o644
+    assert not Path(args[4]).exists()

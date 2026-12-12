@@ -13,9 +13,12 @@ Install the screenshot environment with `frame/install.sh`. The web-server
 account must be able to read and execute `frame/.venv` and `frame/shoot.py`.
 Direct-LAN requests follow the station's configured admin-auth policy;
 forwarded/public requests require the normal station admin authorization.
-Generated output and logs are kept in the web-server account's temporary
-`avian-frame-capture-*` directory (`collage.png` and `shoot.log`); launch
-failures are reported in the web server's error log.
+The completed PNG is published at the Caddy webroot as `/frame.png`, so it is
+viewable at `http://birdnet.local/frame.png`. Each capture is staged privately
+in the webroot and atomically replaces the previous image when complete. The
+capture log remains in the web-server account's temporary
+`avian-frame-capture-*` directory as `shoot.log`; launch failures are reported
+in the web server's error log.
 
 
 

@@ -1014,6 +1014,11 @@ $stream_guard
     }
   }
 
+  handle /frame.png {
+    header Cache-Control "no-store"
+    file_server
+  }
+
   # Never publish PHP-family source text from any other static tree.
   handle @executableSource {
     respond 404
