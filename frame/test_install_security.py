@@ -27,18 +27,17 @@ class FrameInstallerTests(unittest.TestCase):
         self.bin.mkdir()
         self.log = self.root / "commands.log"
         python = self.bin / "python3"
-        python.write_text(
-            "#!/bin/sh\n"
-            '[ "$1" = -m ] && [ "$2" = venv ] || exit 90\n'
-            'printf "venv %s\\n" "$3" >> "$INSTALL_LOG"\n'
-            'mkdir -p "$3/bin"\n'
-            'cat > "$3/bin/python" <<\\'CHILD\\'\n'
-            "#!/bin/sh\n"
-            'printf "%s|%s\\n" "${PLAYWRIGHT_BROWSERS_PATH-}" "$*" >> "$INSTALL_LOG"\n'
-            '[ "${FAIL_ON-}" != "$*" ] || exit 23\n'
-            "CHILD\n"
-            'chmod 755 "$3/bin/python"\n'
-        )
+        python.write_text("""#!/bin/sh
+[ "$1" = -m ] && [ "$2" = venv ] || exit 90
+printf "venv %s\\n" "$3" >> "$INSTALL_LOG"
+mkdir -p "$3/bin"
+cat > "$3/bin/python" <<'CHILD'
+#!/bin/sh
+printf "%s|%s\\n" "${PLAYWRIGHT_BROWSERS_PATH-}" "$*" >> "$INSTALL_LOG"
+[ "${FAIL_ON-}" != "$*" ] || exit 23
+CHILD
+chmod 755 "$3/bin/python"
+""")
         python.chmod(0o755)
 
     def run_installer(self, **extra_env: str) -> subprocess.CompletedProcess[str]:
