@@ -37,7 +37,7 @@ Current status:
 
 ## Work
 
-- [✅] Make a github account, fork the repo, and start messing arround. 
+- [✓] Make a github account, fork the repo, and start messing arround. 
 - [ ] Migrate image generation software to new location.
 - [ ] Figure out why the birdmic isn't shouwing up as a name. birdmic.local dosent work.  
 - [ ] Update bird mic installer, to work with new software. 
