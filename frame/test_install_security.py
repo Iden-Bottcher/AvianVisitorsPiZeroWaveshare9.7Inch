@@ -26,6 +26,15 @@ class FrameInstallerTests(unittest.TestCase):
         self.bin = self.root / "bin"
         self.bin.mkdir()
         self.log = self.root / "commands.log"
+        self.blocked_log = self.root / "blocked-commands.log"
+        for command in ("apt", "apt-get", "sudo", "systemctl", "raspi-config", "reboot"):
+            executable = self.bin / command
+            executable.write_text(
+                '#!/bin/sh\n'
+                f'printf "%s\\n" "{command}" >> "$BLOCKED_LOG"\n'
+                "exit 91\n"
+            )
+            executable.chmod(0o755)
         python = self.bin / "python3"
         python.write_text("""#!/bin/sh
 [ "$1" = -m ] && [ "$2" = venv ] || exit 90
@@ -48,6 +57,7 @@ chmod 755 "$3/bin/python"
                 **os.environ,
                 "PATH": f"{self.bin}:{os.environ['PATH']}",
                 "INSTALL_LOG": str(self.log),
+                "BLOCKED_LOG": str(self.blocked_log),
                 **extra_env,
             },
             text=True,
@@ -71,6 +81,7 @@ chmod 755 "$3/bin/python"
         )
         self.assertTrue((self.frame / "shoot.py").is_file())
         self.assertTrue((self.frame / "requirements-shoot.txt").is_file())
+        self.assertFalse(self.blocked_log.exists())
 
     def test_missing_shoot_script_fails_before_creating_the_venv(self) -> None:
         (self.frame / "shoot.py").unlink()
@@ -78,6 +89,15 @@ chmod 755 "$3/bin/python"
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("shoot.py was not found", result.stderr)
+        self.assertFalse((self.frame / ".venv").exists())
+        self.assertFalse(self.log.exists())
+
+    def test_missing_requirements_file_fails_before_creating_the_venv(self) -> None:
+        (self.frame / "requirements-shoot.txt").unlink()
+        result = self.run_installer()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("requirements-shoot.txt was not found", result.stderr)
         self.assertFalse((self.frame / ".venv").exists())
         self.assertFalse(self.log.exists())
 
