@@ -7,17 +7,17 @@ I bought a waveshare display, because the Inky Impressions display was sold out 
 
 # We do these things not because they are easy, but because we thought they would be easy. 
 
-## What this fork exists
+## Why this fork exists
 
 This is an experimental adaptation of the AvianVisitors frame for a Raspberry Pi Zero and a Waveshare 9.7-inch E-Ink E6 display. 
 The Pi Zero is a 32 bit device. To make this work, the image generation software from the original frame will be moved to the bird mic, and therefore it will require a bird mic on the same network. The OG frame could run as a standalone device, pulling info from other sources such as BirdWeather. This one REQUIRES a paired bird mic. 
 
 The general flow for the OG:
-On the bird mic :   Raw audio -> BirdNET identifies birds by bird song -> AvienVisitors makes a local website with a collage and a statistics. 
+On the bird mic :   Raw audio -> BirdNET identifies birds by bird song -> AvianVisitors makes a local website with a collage and a statistics. 
 On the frame :      Every hour it visits a server (could be the local bird mic) for bird statistics. -> generates a collage for the frame as a static image -> displays the image.
 
 The general flow for this fork: 
-On the bird mic :   Raw audio -> BirdNET identifies birds by bird song -> AvienVisitors makes a local website with a collage and a statistics -> visits its own server with chromium, and generates a static image from the collage-> puts static image on its server.
+On the bird mic :   Raw audio -> BirdNET identifies birds by bird song -> AvianVisitors makes a local website with a collage and a statistics -> visits its own server with chromium, and generates a static image from the collage-> puts static image on its server.
 On the frame :      Every hour it visits local server for static image ->  displays the image.
 
 
