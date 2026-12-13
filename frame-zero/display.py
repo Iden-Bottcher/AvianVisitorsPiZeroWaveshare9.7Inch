@@ -98,6 +98,7 @@ def dither_image(image, colors):
 
 logging.basicConfig(level=logging.DEBUG)
 epd = None
+initialized = False
 
 try:
     logging.info("Initialize 9.7-inch E6 display")
@@ -108,6 +109,7 @@ try:
 
     logging.info("Initialize and clear display")
     epd.init()
+    initialized = True
     epd.Clear()
 
     logging.info("Load PNG and apply Floyd–Steinberg dithering")
@@ -127,8 +129,6 @@ try:
     logging.info("Display image")
     epd.init()
     epd.display(epd.getbuffer(image))
-    logging.info("Go to sleep")
-    epd.sleep()
 
 except (IOError, OSError, ValueError) as e:
     logging.exception("Display failed: %s", e)
@@ -138,5 +138,12 @@ except KeyboardInterrupt:
 
 finally:
     if epd is not None:
-        logging.info("Close display connection")
-        epd.EPD_END()
+        try:
+            if initialized:
+                logging.info("Go to sleep")
+                epd.sleep()
+        except (IOError, OSError, ValueError) as e:
+            logging.exception("Could not put display to sleep: %s", e)
+        finally:
+            logging.info("Close display connection")
+            epd.EPD_END()

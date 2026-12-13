@@ -35,7 +35,8 @@ sudo apt-get install -y \
   python3-pip \
   python3-pil \
   python3-spidev \
-  python3-rpi.gpio
+  python3-rpi.gpio \
+  rfkill
 
 # Check out the application.
 git clone \

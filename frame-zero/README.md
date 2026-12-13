@@ -56,3 +56,16 @@ Use config to turn sudo password off.
 sudo apt update && sudo apt install -y git
 curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/avian-visitors/frame-zero/installZero.sh | bash
 ```
+
+The installer fetches the frame once immediately and then installs a systemd
+timer to check for updates at the start of every hour. Each scheduled run
+unblocks Wi-Fi, waits 20 seconds for the network, runs `fetchFrame.py`, then
+blocks Wi-Fi again. The timer runs as the installing user and uses `sudo rfkill`
+to control Wi-Fi; configure passwordless sudo for this unattended operation.
+If the OS was down during an hourly check, the persistent timer runs one missed
+check when the OS starts again.
+
+The Waveshare display is put into its sleep state after a display attempt.
+The Pi itself stays powered on so the timer can run; this setup does not shut
+down or suspend the Pi between checks. A fully powered-off Pi needs separate
+wake-capable hardware and configuration to run hourly.
