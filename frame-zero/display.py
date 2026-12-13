@@ -1,61 +1,135 @@
 #!/usr/bin/python
 # -*- coding:utf-8 -*-
+
 import logging
 import os
 import sys
 import time
+from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
-picdir = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "pic"
-)
-libdir = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"
-)
-if os.path.exists(libdir):
-    sys.path.append(libdir)
+script_dir = Path(__file__).resolve().parent
+picdir = script_dir.parent / "pic"
+libdir = script_dir.parent / "lib"
+
+if libdir.exists():
+    sys.path.append(str(libdir))
 
 from waveshare_epd import epd9in7e
 
-logging.basicConfig(level=logging.DEBUG)
 
+PNG_PATH = picdir / "9.7.png"
+ACT_PATH = script_dir / "6-color.act"
+
+# Pillow compatibility across versions
+try:
+    FLOYD_STEINBERG = Image.Dither.FLOYDSTEINBERG
+except AttributeError:
+    FLOYD_STEINBERG = Image.FLOYDSTEINBERG
+
+try:
+    LANCZOS = Image.Resampling.LANCZOS
+except AttributeError:
+    LANCZOS = Image.LANCZOS
+
+
+def load_act_colors(path):
+    """Load the six unique RGB colors from an Adobe Color Table file."""
+    data = path.read_bytes()
+
+    if len(data) not in (768, 772):
+        raise ValueError(
+            f"{path} is {len(data)} bytes; expected a 768- or 772-byte ACT file"
+        )
+
+    # ACT files can have an optional 4-byte trailer with the number of colors.
+    count = 256
+    if len(data) == 772:
+        stored_count = int.from_bytes(data[768:770], "big")
+        if stored_count:
+            count = stored_count
+
+    colors = []
+    seen = set()
+
+    for i in range(count):
+        color = tuple(data[i * 3 : i * 3 + 3])
+        if color not in seen:
+            colors.append(color)
+            seen.add(color)
+
+    if len(colors) != 6:
+        raise ValueError(
+            f"Expected 6 unique colors in {path}, found {len(colors)}"
+        )
+
+    return colors
+
+
+def dither_image(image, colors):
+    """Quantize an RGB Pillow image to the ACT palette with Floyd–Steinberg."""
+    palette_image = Image.new("P", (1, 1))
+    flat_palette = [channel for color in colors for channel in color]
+    flat_palette.extend([0] * (768 - len(flat_palette)))
+    palette_image.putpalette(flat_palette)
+
+    indexed = image.convert("RGB").quantize(
+        palette=palette_image,
+        dither=FLOYD_STEINBERG,
+    )
+
+    # The Waveshare example passes an RGB Pillow image to epd.getbuffer().
+    return indexed.convert("RGB")
+
+
+logging.basicConfig(level=logging.DEBUG)
 epd = None
 
 try:
-    logging.info("epd9in7e Display")
+    logging.info("Initialize 9.7-inch E6 display")
     epd = epd9in7e.EPD()
 
-    logging.info("init and Clear")
+    logging.info("Load six-color table")
+    colors = load_act_colors(ACT_PATH)
+
+    logging.info("Initialize and clear display")
     epd.init()
     epd.Clear()
 
-    font24 = ImageFont.truetype(os.path.join(picdir, "Font.ttc"), 24)
-    font40 = ImageFont.truetype(os.path.join(picdir, "Font.ttc"), 40)
+    logging.info("Load PNG and apply Floyd–Steinberg dithering")
+    with Image.open(PNG_PATH) as source:
+        image = source.convert("RGB")
 
-    # Read BMP file
-    logging.info("read bmp file")
+    if image.size != (epd.width, epd.height):
+        logging.warning(
+            "Resizing image from %s to %s",
+            image.size,
+            (epd.width, epd.height),
+        )
+        image = image.resize((epd.width, epd.height), LANCZOS)
+
+    image = dither_image(image, colors)
+
+    logging.info("Display image")
     epd.init()
-    Himage = Image.open(os.path.join(picdir, "9.7.bmp")).convert("RGB")
-    if Himage.size != (epd.width, epd.height):
-        Himage = Himage.resize((epd.width, epd.height))
-    epd.display(epd.getbuffer(Himage))
+    epd.display(epd.getbuffer(image))
     time.sleep(3)
 
-    logging.info("Clear...")
+    logging.info("Clear display")
     epd.init()
     epd.Clear()
 
-    logging.info("Goto Sleep...")
+    logging.info("Go to sleep")
     epd.sleep()
 
-except IOError as e:
-    logging.info(e)
+except (IOError, OSError, ValueError) as e:
+    logging.exception("Display failed: %s", e)
 
 except KeyboardInterrupt:
-    logging.info("ctrl + c:")
+    logging.info("Interrupted")
 
 finally:
     if epd is not None:
-        logging.info("close 5V, Module enters 0 power consumption ...")
+        logging.info("Close display connection")
         epd.EPD_END()
