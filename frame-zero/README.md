@@ -40,3 +40,18 @@ https://github.com/waveshareteam/9.7inch_e-Paper_E/blob/main/example/RaspberryPi
 
 <img width="5712" height="4284" alt="Untitled" src="https://github.com/user-attachments/assets/54c82b4f-1ddd-47aa-84ce-521f9da37ac6" />
     The connection between the pi and the display.
+
+### Procedure 
+install pi os lite 32 bit, on the frame.
+
+```bash
+ssh <your-username>@<ip>
+sudo raspi-config
+```
+
+Use config to turn sudo password off. 
+
+
+```bash
+curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/frame-zero/installZero.sh | bash
+```
