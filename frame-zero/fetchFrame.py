@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Fetch frame.png from http://192.168.8.202/frame.png, if the server is serving a newer version. After fetching frame.png, it will validate the download before overwriting the old image. 
 from datetime import timezone
 from email.utils import parsedate_to_datetime
