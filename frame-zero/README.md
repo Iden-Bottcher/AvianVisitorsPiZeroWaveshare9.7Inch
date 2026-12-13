@@ -54,5 +54,5 @@ Use config to turn sudo password off.
  Install git and run the installer:
 ```bash
 sudo apt update && sudo apt install -y git
-curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/frame-zero/installZero.sh | bash
+curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch/refs/heads/avian-visitors/frame-zero/installZero.sh | bash
 ```
