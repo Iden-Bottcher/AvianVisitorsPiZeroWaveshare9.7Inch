@@ -35,7 +35,8 @@ sudo apt-get install -y \
   python3-pip \
   python3-pil \
   python3-spidev \
-  python3-rpi.gpio
+  python3-rpi.gpio \
+  rfkill
 
 # Check out the application.
 git clone \
@@ -121,7 +122,7 @@ Type=oneshot
 User=$SERVICE_USER
 WorkingDirectory=$APP_DIR
 Environment="PYTHONPATH=$EPD_LIB"
-ExecStart=$PYTHON $APP_DIR/fetchFrame.py
+ExecStart=$PYTHON $APP_DIR/wakeRunOff.py
 StandardOutput=append:$APP_DIR/fetchFrame.log
 StandardError=append:$APP_DIR/fetchFrame.log
 TimeoutStartSec=10min

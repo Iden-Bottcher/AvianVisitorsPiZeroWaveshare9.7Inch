@@ -58,9 +58,12 @@ curl -s https://raw.githubusercontent.com/Iden-Bottcher/AvianVisitorsPiZeroWaves
 ```
 
 The installer fetches the frame once immediately and then installs a systemd
-timer to check for updates at the start of every hour. The timer runs
-`fetchFrame.py` as the installing user. If the OS was down during an hourly
-check, the persistent timer runs one missed check when the OS starts again.
+timer to check for updates at the start of every hour. Each scheduled run
+unblocks Wi-Fi, waits 20 seconds for the network, runs `fetchFrame.py`, then
+blocks Wi-Fi again. The timer runs as the installing user and uses `sudo rfkill`
+to control Wi-Fi; configure passwordless sudo for this unattended operation.
+If the OS was down during an hourly check, the persistent timer runs one missed
+check when the OS starts again.
 
 The Waveshare display is put into its sleep state after a display attempt.
 The Pi itself stays powered on so the timer can run; this setup does not shut
