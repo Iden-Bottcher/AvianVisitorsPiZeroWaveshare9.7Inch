@@ -66,4 +66,13 @@ echo
 echo "Installed source: $APP_DIR"
 echo "Python environment: $INSTALL_DIR/.venv"
 echo "Activate it with: source \"$INSTALL_DIR/.venv/bin/activate\""
-echo "Check the project README for its launch command and any Raspberry Pi/display setup."
+
+
+PYTHON="/usr/bin/python3"
+
+# Run once as soon as installation finishes.
+cd "$APP_DIR" && "$PYTHON" "$APP_DIR/fetchFrame.py" >> "$APP_DIR/fetchFrame.log" 2>&1
+
+# Run at the start of every hour; don't add a duplicate entry if installation repeats.
+CRON_LINE="0 * * * * cd $APP_DIR && $PYTHON $APP_DIR/fetchFrame.py >> $APP_DIR/fetchFrame.log 2>&1"
+( crontab -l 2>/dev/null | grep -Fv "$APP_DIR/fetchFrame.py"; echo "$CRON_LINE" ) | crontab -
