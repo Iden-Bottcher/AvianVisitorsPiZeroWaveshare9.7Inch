@@ -11,10 +11,19 @@ from PIL import Image
 
 script_dir = Path(__file__).resolve().parent
 picdir = script_dir.parent / "pic"
-libdir = script_dir.parent / "lib"
-
-if libdir.exists():
-    sys.path.append(str(libdir))
+epd_libdir = (
+    script_dir.parent
+    / "vendor"
+    / "9.7inch_e-Paper_E"
+    / "example"
+    / "RaspberryPi_JetsonNano"
+    / "python"
+    / "lib"
+)
+epd_driver = epd_libdir / "waveshare_epd" / "epd9in7e.py"
+if not epd_driver.is_file():
+    raise ImportError(f"Waveshare driver not found at {epd_driver}")
+sys.path.insert(0, str(epd_libdir))
 
 from waveshare_epd import epd9in7e
 
