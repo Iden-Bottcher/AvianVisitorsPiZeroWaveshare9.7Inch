@@ -112,3 +112,52 @@ EXISTING_CRONTAB="$(crontab -l 2>/dev/null || true)"
   printf '%s\n' "$REBOOT_LINE"
   printf '%s\n' "$HOURLY_LINE"
 } | crontab -
+
+# Apply power-saving boot settings only after installation and the first update.
+if [[ -f /boot/firmware/config.txt ]]; then
+  BOOT_CONFIG=/boot/firmware/config.txt
+elif [[ -f /boot/config.txt ]]; then
+  BOOT_CONFIG=/boot/config.txt
+else
+  echo "Unable to find Raspberry Pi boot config at /boot/firmware/config.txt or /boot/config.txt." >&2
+  exit 1
+fi
+
+sudo "$PYTHON" - "$BOOT_CONFIG" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+start_marker = "# BEGIN avian-visitors power-saving settings"
+end_marker = "# END avian-visitors power-saving settings"
+lines = path.read_text().splitlines()
+
+if start_marker in lines:
+    start = lines.index(start_marker)
+    if end_marker not in lines[start + 1:]:
+        raise SystemExit(f"Incomplete power-saving settings block in {path}")
+    end = lines.index(end_marker, start + 1)
+    del lines[start:end + 1]
+elif end_marker in lines:
+    raise SystemExit(f"Incomplete power-saving settings block in {path}")
+
+while lines and not lines[-1].strip():
+    lines.pop()
+
+lines.extend([
+    "",
+    start_marker,
+    "dtparam=act_led_trigger=none",
+    "dtoverlay=disable-bt",
+    "arm_freq=700",
+    end_marker,
+])
+path.write_text("\n".join(lines) + "\n")
+PY
+
+if systemctl cat hciuart.service >/dev/null 2>&1; then
+  sudo systemctl disable --now hciuart.service
+fi
+
+echo "Power-saving boot settings added to $BOOT_CONFIG. Reboot to apply them."
+echo "Wi-Fi and GPIO/SPI remain enabled for networking and the Waveshare display."
