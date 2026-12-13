@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 REPO="https://github.com/Iden-Bottcher/AvianVisitorsPiZeroWaveshare9.7Inch.git"
-BRANCH="Frame-zero"
+BRANCH="avian-visitors"
 SUBDIR="frame-zero"
 INSTALL_DIR="${HOME}/avian-visitors-frame-zero"
 
