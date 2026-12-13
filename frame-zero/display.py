@@ -19,8 +19,12 @@ if libdir.exists():
 from waveshare_epd import epd9in7e
 
 
-PNG_PATH = picdir / "9.7.png"
 ACT_PATH = script_dir / "6-color.act"
+PNG_PATH = (
+    Path(sys.argv[1]).resolve()
+    if len(sys.argv) > 1
+    else script_dir / "frame.png"
+)
 
 # Pillow compatibility across versions
 try:

@@ -5,10 +5,14 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 import os
+import subprocess
+import sys
 
 URL = "http://192.168.8.202/frame.png"
-DEST = Path("frame.png")
-TEMP = Path("frameTemp.png")
+SCRIPT_DIR = Path(__file__).resolve().parent
+DEST = SCRIPT_DIR / "frame.png"
+TEMP = SCRIPT_DIR / "frameTemp.png"
+DISPLAY = SCRIPT_DIR / "display.py"
 TIMEOUT = 15
 
 
@@ -55,6 +59,10 @@ def main():
         # Replace the old file only after the new one passes validation.
         os.replace(TEMP, DEST)
         print("Updated frame.png.")
+        subprocess.run(
+            [sys.executable, str(DISPLAY), str(DEST)],
+            check=True,
+        )
 
     except Exception as error:
         print(f"Update failed: {error}")
