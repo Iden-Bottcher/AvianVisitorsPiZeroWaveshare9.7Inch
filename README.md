@@ -37,15 +37,17 @@ Current status:
 
 ## Work
 
-- [x] Make a github account, fork the repo, and start messing arround.
+- [x] Make a github account, fork the repo, and start messing around.
 - [x] Migrate image generation software to new location.
-- [ ] Figure out why the birdmic isn't shouwing up as a name. birdmic.local dosent work.  
+- [ ] Figure out why the birdmic isn't shouwing up as a name. birdmic.local doesn't work.
+- [ ] Size the image correctly on birdmic.
+- [ ] Add a control to rotate the image 90 degrees. 
 - [x] Update bird mic installer, to work with new software. 
-- [ ] Get frame to fetch image over network, confirm the image is new and uncorrupted.
-- [ ] Get the frame to resize and reformat the image to work with the display.
+- [x] Get frame to fetch image over network, confirm the image is new and uncorrupted.
+- [x] Get the frame to dither and reformat the image to work with the display.
 - [x] Get the display drivers working.
+- [ ] Get the frame to auto update every 30 minuets.
 - [x] Make an installation procedure and script for frame.
-- [ ] Build an option in the bird mic site to rotate the frame image.
 - [ ] Figure out how to fit all this janky hardware into a neat package for a Christmas gift.
 
 
