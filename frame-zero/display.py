@@ -35,12 +35,6 @@ PNG_PATH = (
     else script_dir / "frame.png"
 )
 
-# Pillow compatibility across versions
-try:
-    FLOYD_STEINBERG = Image.Dither.FLOYDSTEINBERG
-except AttributeError:
-    FLOYD_STEINBERG = Image.FLOYDSTEINBERG
-
 try:
     LANCZOS = Image.Resampling.LANCZOS
 except AttributeError:
@@ -81,19 +75,56 @@ def load_act_colors(path):
 
 
 def dither_image(image, colors):
-    """Quantize an RGB Pillow image to the ACT palette with Floyd–Steinberg."""
-    palette_image = Image.new("P", (1, 1))
-    flat_palette = [channel for color in colors for channel in color]
-    flat_palette.extend([0] * (768 - len(flat_palette)))
-    palette_image.putpalette(flat_palette)
+    """Quantize an RGB Pillow image to the ACT palette with Atkinson dithering."""
+    if not colors:
+        raise ValueError("Cannot dither with an empty palette")
 
-    indexed = image.convert("RGB").quantize(
-        palette=palette_image,
-        dither=FLOYD_STEINBERG,
+    rgb_image = image.convert("RGB")
+    width, height = rgb_image.size
+    try:
+        pixels = rgb_image.get_flattened_data()
+    except AttributeError:
+        pixels = rgb_image.getdata()
+    working = [list(pixel) for pixel in pixels]
+    output = []
+    offsets = (
+        (1, 0),
+        (2, 0),
+        (-1, 1),
+        (0, 1),
+        (1, 1),
+        (0, 2),
     )
 
+    for y in range(height):
+        for x in range(width):
+            index = y * width + x
+            current = working[index]
+            nearest = min(
+                colors,
+                key=lambda color: sum(
+                    (current[channel] - color[channel]) ** 2
+                    for channel in range(3)
+                ),
+            )
+            output.append(nearest)
+
+            error = tuple(
+                current[channel] - nearest[channel]
+                for channel in range(3)
+            )
+            for dx, dy in offsets:
+                target_x = x + dx
+                target_y = y + dy
+                if 0 <= target_x < width and 0 <= target_y < height:
+                    target = working[target_y * width + target_x]
+                    for channel in range(3):
+                        target[channel] += error[channel] / 8
+
     # The Waveshare example passes an RGB Pillow image to epd.getbuffer().
-    return indexed.convert("RGB")
+    result = Image.new("RGB", rgb_image.size)
+    result.putdata(output)
+    return result
 
 
 logging.basicConfig(level=logging.DEBUG)
@@ -112,7 +143,7 @@ try:
     initialized = True
     epd.Clear()
 
-    logging.info("Load PNG and apply Floyd–Steinberg dithering")
+    logging.info("Load PNG and apply Atkinson dithering")
     with Image.open(PNG_PATH) as source:
         image = source.convert("RGB")
 
