@@ -127,12 +127,6 @@ try:
     logging.info("Display image")
     epd.init()
     epd.display(epd.getbuffer(image))
-    time.sleep(3)
-
-    logging.info("Clear display")
-    epd.init()
-    epd.Clear()
-
     logging.info("Go to sleep")
     epd.sleep()
 
