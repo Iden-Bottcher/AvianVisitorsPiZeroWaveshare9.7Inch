@@ -20,6 +20,8 @@ from waveshare_epd import epd9in7e
 
 logging.basicConfig(level=logging.DEBUG)
 
+epd = None
+
 try:
     logging.info("epd9in7e Display")
     epd = epd9in7e.EPD()
@@ -40,7 +42,6 @@ try:
     epd.display(epd.getbuffer(Himage))
     time.sleep(3)
 
-    
     logging.info("Clear...")
     epd.init()
     epd.Clear()
@@ -48,13 +49,13 @@ try:
     logging.info("Goto Sleep...")
     epd.sleep()
 
-    logging.info("close 5V, Module enters 0 power consumption ...")
-    epd.EPD_END()
-
 except IOError as e:
     logging.info(e)
 
 except KeyboardInterrupt:
     logging.info("ctrl + c:")
-    epd9in7e.epdconfig.module_exit(cleanup=True)
-    exit()
+
+finally:
+    if epd is not None:
+        logging.info("close 5V, Module enters 0 power consumption ...")
+        epd.EPD_END()
