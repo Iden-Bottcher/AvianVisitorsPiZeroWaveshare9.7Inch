@@ -101,45 +101,64 @@ cd "$APP_DIR"
 PYTHONPATH="$EPD_LIB${PYTHONPATH:+:$PYTHONPATH}" \
   "$PYTHON" "$APP_DIR/fetchFrame.py" >> "$APP_DIR/fetchFrame.log" 2>&1
 
-# Remove this install's legacy cron entries to avoid duplicate runs.
-if command -v crontab >/dev/null 2>&1; then
-  EXISTING_CRONTAB="$(crontab -l 2>/dev/null || true)"
-  {
-    printf '%s\n' "$EXISTING_CRONTAB" |
-      grep -Fv -- "$APP_DIR/fetchFrame.py" || true
-  } | crontab -
+# Run at reboot and at the start of every hour.
+REBOOT_LINE="@reboot sleep 60 && cd \"$APP_DIR\" && PYTHONPATH=\"$EPD_LIB\" \"$PYTHON\" \"$APP_DIR/fetchFrame.py\" >> \"$APP_DIR/fetchFrame.log\" 2>&1"
+HOURLY_LINE="0 * * * * cd \"$APP_DIR\" && PYTHONPATH=\"$EPD_LIB\" \"$PYTHON\" \"$APP_DIR/fetchFrame.py\" >> \"$APP_DIR/fetchFrame.log\" 2>&1"
+
+# Replace this install's existing entries, rather than adding duplicates.
+EXISTING_CRONTAB="$(crontab -l 2>/dev/null || true)"
+{
+  printf '%s\n' "$EXISTING_CRONTAB" |
+    grep -Fv -- "$APP_DIR/fetchFrame.py" || true
+  printf '%s\n' "$REBOOT_LINE"
+  printf '%s\n' "$HOURLY_LINE"
+} | crontab -
+
+# Apply power-saving boot settings only after installation and the first update.
+if [[ -f /boot/firmware/config.txt ]]; then
+  BOOT_CONFIG=/boot/firmware/config.txt
+elif [[ -f /boot/config.txt ]]; then
+  BOOT_CONFIG=/boot/config.txt
+else
+  echo "Unable to find Raspberry Pi boot config at /boot/firmware/config.txt or /boot/config.txt." >&2
+  exit 1
 fi
 
-# Run once at the start of every hour. The systemd service runs as this user
-# so it can access the user's Python packages and the application files.
-SERVICE_USER="$(id -un)"
-sudo tee /etc/systemd/system/avian-frame-fetch.service >/dev/null <<EOF
-[Unit]
-Description=Fetch and display the latest AvianVisitors frame
+sudo "$PYTHON" - "$BOOT_CONFIG" <<'PY'
+from pathlib import Path
+import sys
 
-[Service]
-Type=oneshot
-User=$SERVICE_USER
-WorkingDirectory=$APP_DIR
-Environment="PYTHONPATH=$EPD_LIB"
-ExecStart=$PYTHON $APP_DIR/wakeRunOff.py
-StandardOutput=append:$APP_DIR/fetchFrame.log
-StandardError=append:$APP_DIR/fetchFrame.log
-TimeoutStartSec=10min
-EOF
+path = Path(sys.argv[1])
+start_marker = "# BEGIN avian-visitors power-saving settings"
+end_marker = "# END avian-visitors power-saving settings"
+lines = path.read_text().splitlines()
 
-sudo tee /etc/systemd/system/avian-frame-fetch.timer >/dev/null <<'EOF'
-[Unit]
-Description=Fetch the AvianVisitors frame hourly
+if start_marker in lines:
+    start = lines.index(start_marker)
+    if end_marker not in lines[start + 1:]:
+        raise SystemExit(f"Incomplete power-saving settings block in {path}")
+    end = lines.index(end_marker, start + 1)
+    del lines[start:end + 1]
+elif end_marker in lines:
+    raise SystemExit(f"Incomplete power-saving settings block in {path}")
 
-[Timer]
-OnCalendar=hourly
-Persistent=true
-Unit=avian-frame-fetch.service
+while lines and not lines[-1].strip():
+    lines.pop()
 
-[Install]
-WantedBy=timers.target
-EOF
+lines.extend([
+    "",
+    start_marker,
+    "dtparam=act_led_trigger=none",
+    "dtoverlay=disable-bt",
+    "arm_freq=700",
+    end_marker,
+])
+path.write_text("\n".join(lines) + "\n")
+PY
 
-sudo systemctl daemon-reload
-sudo systemctl enable --now avian-frame-fetch.timer
+if systemctl cat hciuart.service >/dev/null 2>&1; then
+  sudo systemctl disable --now hciuart.service
+fi
+
+echo "Power-saving boot settings added to $BOOT_CONFIG. Reboot to apply them."
+echo "Wi-Fi and GPIO/SPI remain enabled for networking and the Waveshare display."
