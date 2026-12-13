@@ -38,9 +38,9 @@ Current status:
 ## Work
 
 - [x] Make a github account, fork the repo, and start messing arround.
-- [ ] Migrate image generation software to new location.
+- [x] Migrate image generation software to new location.
 - [ ] Figure out why the birdmic isn't shouwing up as a name. birdmic.local dosent work.  
-- [ ] Update bird mic installer, to work with new software. 
+- [x] Update bird mic installer, to work with new software. 
 - [ ] Get frame to fetch image over network, confirm the image is new and uncorrupted.
 - [ ] Get the frame to resize and reformat the image to work with the display.
 - [x] Get the display drivers working.
