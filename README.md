@@ -43,8 +43,8 @@ Current status:
 - [ ] Update bird mic installer, to work with new software. 
 - [ ] Get frame to fetch image over network, confirm the image is new and uncorrupted.
 - [ ] Get the frame to resize and reformat the image to work with the display.
-- [ ] Get the display drivers working.
-- [ ] Make an installation procedure and script for frame.
+- [x] Get the display drivers working.
+- [x] Make an installation procedure and script for frame.
 - [ ] Build an option in the bird mic site to rotate the frame image.
 - [ ] Figure out how to fit all this janky hardware into a neat package for a Christmas gift.
 
