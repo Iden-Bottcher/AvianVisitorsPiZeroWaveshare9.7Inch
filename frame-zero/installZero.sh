@@ -12,6 +12,11 @@ WAVESHARE_SUBDIR="example/RaspberryPi_JetsonNano/python/lib"
 
 PYTHON="/usr/bin/python3"
 
+if ! compgen -G '/dev/spidev*' >/dev/null; then
+  echo "SPI is not enabled. Enable SPI and reboot before running this installer." >&2
+  exit 1
+fi
+
 if [[ $EUID -eq 0 ]]; then
   echo "Run this as your normal user, not with sudo. The script uses sudo only for apt." >&2
   exit 1
@@ -19,6 +24,11 @@ fi
 
 if ! command -v sudo >/dev/null 2>&1; then
   echo "sudo is required to install system packages." >&2
+  exit 1
+fi
+
+if ! sudo -n true; then
+  echo "Passwordless sudo is not working. Aborting" >&2
   exit 1
 fi
 
