@@ -45,8 +45,7 @@ sudo apt-get install -y \
   python3-pip \
   python3-pil \
   python3-spidev \
-  python3-rpi.gpio \
-  rfkill
+  python3-rpi.gpio
 
 # Check out the application.
 git clone \
@@ -111,7 +110,7 @@ cd "$APP_DIR"
 PYTHONPATH="$EPD_LIB${PYTHONPATH:+:$PYTHONPATH}" \
   "$PYTHON" "$APP_DIR/fetchFrame.py" >> "$APP_DIR/fetchFrame.log" 2>&1
 
-# Run at reboot and at the start of every hour.
+# Run after reboot and at the start of every hour.
 REBOOT_LINE="@reboot sleep 60 && cd \"$APP_DIR\" && PYTHONPATH=\"$EPD_LIB\" \"$PYTHON\" \"$APP_DIR/fetchFrame.py\" >> \"$APP_DIR/fetchFrame.log\" 2>&1"
 HOURLY_LINE="0 * * * * cd \"$APP_DIR\" && PYTHONPATH=\"$EPD_LIB\" \"$PYTHON\" \"$APP_DIR/fetchFrame.py\" >> \"$APP_DIR/fetchFrame.log\" 2>&1"
 
