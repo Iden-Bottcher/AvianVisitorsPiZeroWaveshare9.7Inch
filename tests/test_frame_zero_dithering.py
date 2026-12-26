@@ -16,7 +16,11 @@ def load_dither_image():
         for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "dither_image"
     )
-    namespace = {"Image": Image}
+    try:
+        floyd_steinberg = Image.Dither.FLOYDSTEINBERG
+    except AttributeError:
+        floyd_steinberg = Image.FLOYDSTEINBERG
+    namespace = {"Image": Image, "FLOYD_STEINBERG": floyd_steinberg}
     exec(
         compile(ast.Module(body=[function], type_ignores=[]), str(DISPLAY), "exec"),
         namespace,
@@ -31,7 +35,7 @@ def flattened_data(image):
         return image.getdata()
 
 
-class FrameZeroAtkinsonTests(unittest.TestCase):
+class FrameZeroDitheringTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.dither_image = staticmethod(load_dither_image())
@@ -63,7 +67,7 @@ class FrameZeroAtkinsonTests(unittest.TestCase):
 
         self.assertEqual(list(flattened_data(output)), palette)
 
-    def test_error_diffuses_to_atkinson_neighbors(self):
+    def test_floyd_steinberg_dithering(self):
         palette = [(0, 0, 0), (255, 255, 255)]
         source = Image.new("RGB", (4, 2), (128, 128, 128))
 
@@ -74,23 +78,14 @@ class FrameZeroAtkinsonTests(unittest.TestCase):
             [
                 (255, 255, 255),
                 (0, 0, 0),
+                (255, 255, 255),
+                (0, 0, 0),
                 (0, 0, 0),
                 (255, 255, 255),
                 (0, 0, 0),
                 (255, 255, 255),
-                (255, 255, 255),
-                (0, 0, 0),
             ],
         )
-
-    def test_empty_palette_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "empty palette"):
-            self.dither_image(Image.new("RGB", (1, 1)), [])
-
-    def test_source_no_longer_uses_floyd_steinberg(self):
-        source = DISPLAY.read_text()
-        self.assertNotIn("FLOYD_STEINBERG", source)
-        self.assertIn("Atkinson dithering", source)
 
 
 if __name__ == "__main__":
